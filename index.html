@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON MATRIX</title>
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#080d1c">
+  
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #17254b, #080d1c 55%, #050711);
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 430px;
+  margin: auto;
+  padding: 35px 22px;
+}
+
+h1 {
+  color: #58e5ff;
+  letter-spacing: 4px;
+  font-size: 30px;
+  text-shadow: 0 0 15px #58e5ff;
+}
+
+.subtitle {
+  color: #8292b5;
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  margin: 30px 0;
+  padding: 18px 5px;
+  background: #ffffff0b;
+  border: 1px solid #58e5ff33;
+  border-radius: 15px;
+}
+
+.stat-number {
+  color: #58e5ff;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.stat-label {
+  color: #8492ad;
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.message {
+  min-height: 48px;
+  color: #b8c6e4;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 15px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 340px;
+  margin: 20px auto;
+}
+
+.cell {
+  aspect-ratio: 1;
+  border-radius: 17px;
+  border: 1px solid #3b537a;
+  background: linear-gradient(145deg, #17243d, #0b1224);
+  box-shadow: inset 0 0 15px #0008;
+  transition: 0.15s;
+}
+
+.cell.lit {
+  background: #58e5ff;
+  border-color: white;
+  box-shadow: 0 0 12px #58e5ff, 0 0 35px #58e5ff;
+  transform: scale(0.95);
+}
+
+.cell:disabled {
+  opacity: 1;
+}
+
+button.main-btn {
+  width: 100%;
+  padding: 17px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(100deg,#58e5ff,#8c7cff);
+  color: #07101f;
+  font-size: 17px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.rules {
+  color: #7584a2;
+  font-size: 12px;
+  line-height: 1.8;
+  margin-top: 25px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>NEON MATRIX</h1>
+  <div class="subtitle">MEMORY CHALLENGE</div>
+
+  <div class="stats">
+    <div>
+      <div class="stat-number" id="level">1</div>
+      <div class="stat-label">当前关卡</div>
+    </div>
+
+    <div>
+      <div class="stat-number" id="score">0</div>
+      <div class="stat-label">当前分数</div>
+    </div>
+
+    <div>
+      <div class="stat-number" id="best">0</div>
+      <div class="stat-label">最高分</div>
+    </div>
+  </div>
+
+  <div class="message" id="message">
+    准备好了吗？点击开始挑战！
+  </div>
+
+  <div class="grid" id="grid">
+    <button class="cell" disabled></button>
+    <button class="cell" disabled></button>
+    <button class="cell" disabled></button>
+    <button class="cell" disabled></button>
+    <button class="cell" disabled></button>
+    <button class="cell" disabled></button>
+    <button class="cell" disabled></button>
+    <button class="cell" disabled></button>
+    <button class="cell" disabled></button>
+  </div>
+
+  <button class="main-btn" id="startBtn" onclick="startGame()">
+    开始挑战
+  </button>
+
+  <div class="rules">
+    观察光点亮起的顺序，然后依次点击。<br>
+    每通过一关，挑战难度都会增加。
+  </div>
+
+</div>
+
+<script>
+let level = 1;
+let score = 0;
+let sequence = [];
+let playerStep = 0;
+let playing = false;
+let best = Number(localStorage.getItem("neonBest") || 0);
+
+const cells = document.querySelectorAll(".cell");
+const message = document.getElementById("message");
+const levelText = document.getElementById("level");
+const scoreText = document.getElementById("score");
+const bestText = document.getElementById("best");
+const startBtn = document.getElementById("startBtn");
+
+bestText.textContent = best;
+
+function updateStats() {
+  levelText.textContent = level;
+  scoreText.textContent = score;
+  bestText.textContent = best;
+}
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function lightCell(index, duration) {
+  return new Promise(resolve => {
+    cells[index].classList.add("lit");
+
+    setTimeout(() => {
+      cells[index].classList.remove("lit");
+      resolve();
+    }, duration);
+  });
+}
+
+async function startGame() {
+  level = 1;
+  score = 0;
+  updateStats();
+  startBtn.disabled = true;
+  startBtn.textContent = "游戏进行中";
+
+  await newRound();
+}
+
+async function newRound() {
+  playing = false;
+  playerStep = 0;
+  sequence = [];
+
+  cells.forEach(cell => {
+    cell.classList.remove("lit");
+    cell.disabled = true;
+  });
+
+  const length = level + 1;
+
+  for (let i = 0; i < length; i++) {
+    let number;
+
+    do {
+      number = Math.floor(Math.random() * 9);
+    } while (sequence.includes(number));
+
+    sequence.push(number);
+  }
+
+  updateStats();
+  message.textContent = "请仔细观察光点顺序……";
+
+  await wait(700);
+
+  for (const index of sequence) {
+    await lightCell(index, 550);
+    await wait(300);
+  }
+
+  message.textContent = "轮到你了！请按顺序点击光点。";
+
+  cells.forEach(cell => {
+    cell.disabled = false;
+  });
+
+  playing = true;
+}
+
+async function clickCell(index) {
+  if (!playing) return;
+
+  if (index !== sequence[playerStep]) {
+    playing = false;
+
+    cells.forEach(cell => {
+      cell.disabled = true;
+    });
+
+    message.textContent = "挑战失败！你的最终分数：" + score;
+
+    startBtn.disabled = false;
+    startBtn.textContent = "重新挑战";
+
+    return;
+  }
+
+  await lightCell(index, 180);
+
+  playerStep++;
+
+  if (playerStep === sequence.length) {
+    playing = false;
+
+    score += level * 10;
+
+    if (score > best) {
+      best = score;
+      localStorage.setItem("neonBest", best);
+    }
+
+    updateStats();
+
+    message.textContent = "回答正确！准备进入下一关……";
+
+    cells.forEach(cell => {
+      cell.disabled = true;
+    });
+
+    await wait(1000);
+
+    level++;
+    await newRound();
+  }
+}
+
+cells.forEach((cell, index) => {
+  cell.addEventListener("click", () => clickCell(index));
+});
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("NEON MATRIX PWA 已启动"))
+      .catch(error => console.log("PWA 注册失败：", error));
+  });
+}
+</script>
+  
+</body>
+</html>
