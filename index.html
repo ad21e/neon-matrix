@@ -1,334 +1,798 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEON MATRIX</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="NEON MATRIX 极简记忆游戏">
+  <title>NEON MATRIX</title>
 
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#080d1c">
-  
-<style>
-* {
-  box-sizing: border-box;
-}
+  <link rel="manifest" href="./manifest.json">
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: radial-gradient(circle at top, #17254b, #080d1c 55%, #050711);
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050505;
+      --tile: #202020;
+      --white: #ffffff;
+      --muted: #888888;
+      --line: #303030;
+    }
 
-.container {
-  width: 100%;
-  max-width: 430px;
-  margin: auto;
-  padding: 35px 22px;
-}
+    * {
+      box-sizing: border-box;
+    }
 
-h1 {
-  color: #58e5ff;
-  letter-spacing: 4px;
-  font-size: 30px;
-  text-shadow: 0 0 15px #58e5ff;
-}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--white);
+      font-family: "Microsoft YaHei", "PingFang SC",
+        "Noto Sans CJK SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
 
-.subtitle {
-  color: #8292b5;
-  letter-spacing: 3px;
-  font-size: 12px;
-}
+    button {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-.stats {
-  display: flex;
-  justify-content: space-around;
-  margin: 30px 0;
-  padding: 18px 5px;
-  background: #ffffff0b;
-  border: 1px solid #58e5ff33;
-  border-radius: 15px;
-}
+    button:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 4px;
+    }
 
-.stat-number {
-  color: #58e5ff;
-  font-size: 25px;
-  font-weight: bold;
-}
+    .app {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: auto;
+      padding: 30px 25px calc(30px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
 
-.stat-label {
-  color: #8492ad;
-  font-size: 12px;
-  margin-top: 7px;
-}
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
-.message {
-  min-height: 48px;
-  color: #b8c6e4;
-  font-size: 15px;
-  line-height: 1.6;
-  margin: 15px 0;
-}
+    .brand {
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: 3px;
+    }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  max-width: 340px;
-  margin: 20px auto;
-}
+    .version {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
 
-.cell {
-  aspect-ratio: 1;
-  border-radius: 17px;
-  border: 1px solid #3b537a;
-  background: linear-gradient(145deg, #17243d, #0b1224);
-  box-shadow: inset 0 0 15px #0008;
-  transition: 0.15s;
-}
+    .intro {
+      text-align: center;
+      margin: 58px 0 35px;
+    }
 
-.cell.lit {
-  background: #58e5ff;
-  border-color: white;
-  box-shadow: 0 0 12px #58e5ff, 0 0 35px #58e5ff;
-  transform: scale(0.95);
-}
+    .intro h1 {
+      font-size: clamp(25px, 7vw, 34px);
+      font-weight: 500;
+      letter-spacing: -1px;
+      margin: 0 0 13px;
+    }
 
-.cell:disabled {
-  opacity: 1;
-}
+    .intro p {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 2px;
+      margin: 0;
+    }
 
-button.main-btn {
-  width: 100%;
-  padding: 17px;
-  margin-top: 20px;
-  border: none;
-  border-radius: 14px;
-  background: linear-gradient(100deg,#58e5ff,#8c7cff);
-  color: #07101f;
-  font-size: 17px;
-  font-weight: bold;
-  letter-spacing: 2px;
-}
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 55px;
+      margin-bottom: 27px;
+    }
 
-button:active {
-  transform: scale(0.97);
-}
+    .stat {
+      text-align: center;
+      min-width: 60px;
+    }
 
-.rules {
-  color: #7584a2;
-  font-size: 12px;
-  line-height: 1.8;
-  margin-top: 25px;
-}
+    .stat-value {
+      font-size: 26px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
 
-</style>
+    .stat-label {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .game-area {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
+      width: 100%;
+      aspect-ratio: 1;
+    }
+
+    .cell {
+      min-width: 0;
+      border: 1px solid #292929;
+      border-radius: 17px;
+      background: var(--tile);
+      cursor: pointer;
+      padding: 0;
+      transition:
+        background 180ms ease,
+        transform 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+    }
+
+    .cell:disabled {
+      cursor: default;
+    }
+
+    .cell.lit {
+      background: #ffffff;
+      border-color: #ffffff;
+      transform: scale(.965);
+      box-shadow: 0 0 25px #ffffff35;
+    }
+
+    .cell:active:not(:disabled) {
+      transform: scale(.94);
+    }
+
+    .message {
+      min-height: 48px;
+      margin: 22px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #aaaaaa;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .mode-label {
+      text-align: center;
+      font-size: 12px;
+      color: #888888;
+      margin-bottom: 13px;
+    }
+
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .mode-btn {
+      min-height: 60px;
+      padding: 12px 5px;
+      background: transparent;
+      border: 1px solid #383838;
+      border-radius: 13px;
+      color: #999999;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #080808;
+      border-color: #ffffff;
+    }
+
+    .mode-btn:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    .main-btn {
+      width: 100%;
+      min-height: 58px;
+      border: 0;
+      border-radius: 30px;
+      background: #ffffff;
+      color: #050505;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform .15s, opacity .15s;
+    }
+
+    .main-btn:active {
+      transform: scale(.98);
+    }
+
+    .main-btn:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    .secondary-actions {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 17px;
+    }
+
+    .text-btn {
+      border: 0;
+      background: transparent;
+      color: #999999;
+      font-size: 13px;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .text-btn:disabled {
+      opacity: .35;
+      cursor: default;
+    }
+
+    @media (min-height: 850px) {
+      .intro {
+        margin-top: 75px;
+        margin-bottom: 45px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .app {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .grid {
+        gap: 8px;
+      }
+
+      .cell {
+        border-radius: 13px;
+      }
+
+      .stats {
+        gap: 30px;
+      }
+
+      .mode-btn {
+        font-size: 12px;
+        min-height: 55px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container">
+  <main class="app">
 
-  <h1>NEON MATRIX</h1>
-  <div class="subtitle">MEMORY CHALLENGE</div>
+    <header class="header">
+      <div class="brand">NEON MATRIX</div>
+      <div class="version">版本 2.0</div>
+    </header>
 
-  <div class="stats">
-    <div>
-      <div class="stat-number" id="level">1</div>
-      <div class="stat-label">当前关卡</div>
-    </div>
+    <section class="intro">
+      <h1>享受当下的片刻。</h1>
+      <p>给思绪一点宁静空间</p>
+    </section>
 
-    <div>
-      <div class="stat-number" id="score">0</div>
-      <div class="stat-label">当前分数</div>
-    </div>
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-value" id="level">01</div>
+        <div class="stat-label">当前关卡</div>
+      </div>
 
-    <div>
-      <div class="stat-number" id="best">0</div>
-      <div class="stat-label">最高分</div>
-    </div>
-  </div>
+      <div class="stat">
+        <div class="stat-value" id="score">0</div>
+        <div class="stat-label">当前分数</div>
+      </div>
 
-  <div class="message" id="message">
-    准备好了吗？点击开始挑战！
-  </div>
+      <div class="stat">
+        <div class="stat-value" id="best">0</div>
+        <div class="stat-label">最高纪录</div>
+      </div>
+    </section>
 
-  <div class="grid" id="grid">
-    <button class="cell" disabled></button>
-    <button class="cell" disabled></button>
-    <button class="cell" disabled></button>
-    <button class="cell" disabled></button>
-    <button class="cell" disabled></button>
-    <button class="cell" disabled></button>
-    <button class="cell" disabled></button>
-    <button class="cell" disabled></button>
-    <button class="cell" disabled></button>
-  </div>
+    <section class="game-area">
 
-  <button class="main-btn" id="startBtn" onclick="startGame()">
-    开始挑战
-  </button>
+      <div class="grid" id="grid">
+        <button class="cell" aria-label="位置1" disabled></button>
+        <button class="cell" aria-label="位置2" disabled></button>
+        <button class="cell" aria-label="位置3" disabled></button>
+        <button class="cell" aria-label="位置4" disabled></button>
+        <button class="cell" aria-label="位置5" disabled></button>
+        <button class="cell" aria-label="位置6" disabled></button>
+        <button class="cell" aria-label="位置7" disabled></button>
+        <button class="cell" aria-label="位置8" disabled></button>
+        <button class="cell" aria-label="位置9" disabled></button>
+      </div>
 
-  <div class="rules">
-    观察光点亮起的顺序，然后依次点击。<br>
-    每通过一关，挑战难度都会增加。
-  </div>
+      <div class="message" id="message" aria-live="polite">
+        准备好了吗？开始一场轻松挑战。
+      </div>
 
-</div>
+      <div class="mode-label">选择游戏模式</div>
 
-<script>
-let level = 1;
-let score = 0;
-let sequence = [];
-let playerStep = 0;
-let playing = false;
-let best = Number(localStorage.getItem("neonBest") || 0);
+      <div class="modes">
+        <button class="mode-btn active" data-mode="classic">经典模式</button>
+        <button class="mode-btn" data-mode="zen">宁静模式</button>
+        <button class="mode-btn" data-mode="free">自由练习</button>
+      </div>
 
-const cells = document.querySelectorAll(".cell");
-const message = document.getElementById("message");
-const levelText = document.getElementById("level");
-const scoreText = document.getElementById("score");
-const bestText = document.getElementById("best");
-const startBtn = document.getElementById("startBtn");
+      <button class="main-btn" id="startBtn">
+        开始游戏
+      </button>
 
-bestText.textContent = best;
+      <div class="secondary-actions">
+        <button class="text-btn" id="pauseBtn" disabled>暂停</button>
+        <button class="text-btn" id="resetBtn">重新开始</button>
+      </div>
 
-function updateStats() {
-  levelText.textContent = level;
-  scoreText.textContent = score;
-  bestText.textContent = best;
-}
+    </section>
 
-function wait(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+  </main>
 
-function lightCell(index, duration) {
-  return new Promise(resolve => {
-    cells[index].classList.add("lit");
+  <script>
+    "use strict";
 
-    setTimeout(() => {
-      cells[index].classList.remove("lit");
-      resolve();
-    }, duration);
-  });
-}
+    const $ = id => document.getElementById(id);
 
-async function startGame() {
-  level = 1;
-  score = 0;
-  updateStats();
-  startBtn.disabled = true;
-  startBtn.textContent = "游戏进行中";
+    const cells = [...document.querySelectorAll(".cell")];
+    const modeButtons = [...document.querySelectorAll(".mode-btn")];
 
-  await newRound();
-}
+    const levelText = $("level");
+    const scoreText = $("score");
+    const bestText = $("best");
+    const message = $("message");
+    const startBtn = $("startBtn");
+    const pauseBtn = $("pauseBtn");
+    const resetBtn = $("resetBtn");
 
-async function newRound() {
-  playing = false;
-  playerStep = 0;
-  sequence = [];
+    const BEST_KEY = "neonBest";
 
-  cells.forEach(cell => {
-    cell.classList.remove("lit");
-    cell.disabled = true;
-  });
+    let mode = "classic";
+    let level = 1;
+    let score = 0;
+    let best = Number(localStorage.getItem(BEST_KEY) || 0);
 
-  const length = level + 1;
+    let sequence = [];
+    let playerStep = 0;
+    let playing = false;
+    let paused = false;
+    let acceptingInput = false;
+    let sessionId = 0;
+    let phase = "idle";
+    let freeTaps = 0;
+    let zenMistakes = 0;
 
-  for (let i = 0; i < length; i++) {
-    let number;
-
-    do {
-      number = Math.floor(Math.random() * 9);
-    } while (sequence.includes(number));
-
-    sequence.push(number);
-  }
-
-  updateStats();
-  message.textContent = "请仔细观察光点顺序……";
-
-  await wait(700);
-
-  for (const index of sequence) {
-    await lightCell(index, 550);
-    await wait(300);
-  }
-
-  message.textContent = "轮到你了！请按顺序点击光点。";
-
-  cells.forEach(cell => {
-    cell.disabled = false;
-  });
-
-  playing = true;
-}
-
-async function clickCell(index) {
-  if (!playing) return;
-
-  if (index !== sequence[playerStep]) {
-    playing = false;
-
-    cells.forEach(cell => {
-      cell.disabled = true;
-    });
-
-    message.textContent = "挑战失败！你的最终分数：" + score;
-
-    startBtn.disabled = false;
-    startBtn.textContent = "重新挑战";
-
-    return;
-  }
-
-  await lightCell(index, 180);
-
-  playerStep++;
-
-  if (playerStep === sequence.length) {
-    playing = false;
-
-    score += level * 10;
-
-    if (score > best) {
-      best = score;
-      localStorage.setItem("neonBest", best);
+    function updateStats() {
+      levelText.textContent = String(level).padStart(2, "0");
+      scoreText.textContent = score;
+      bestText.textContent = best;
     }
 
-    updateStats();
+    function setMessage(text) {
+      message.textContent = text;
+    }
 
-    message.textContent = "回答正确！准备进入下一关……";
+    function clearLights() {
+      cells.forEach(cell => cell.classList.remove("lit"));
+    }
 
-    cells.forEach(cell => {
-      cell.disabled = true;
+    function setCellsEnabled(enabled) {
+      cells.forEach(cell => cell.disabled = !enabled);
+    }
+
+    function updateControls() {
+      pauseBtn.disabled = !playing;
+      pauseBtn.textContent = paused ? "继续" : "暂停";
+
+      startBtn.disabled = playing;
+      startBtn.textContent = playing ? "游戏进行中" : "开始游戏";
+
+      modeButtons.forEach(button => {
+        button.disabled = playing;
+      });
+    }
+
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function gameDelay(ms, id) {
+      let remaining = ms;
+
+      while (remaining > 0 && id === sessionId) {
+        if (paused) {
+          await delay(100);
+          continue;
+        }
+
+        const step = Math.min(remaining, 50);
+        await delay(step);
+
+        if (!paused) {
+          remaining -= step;
+        }
+      }
+
+      return id === sessionId;
+    }
+
+    async function flashCell(index, duration, id) {
+      if (id !== sessionId) return;
+
+      cells[index].classList.add("lit");
+
+      await gameDelay(duration, id);
+
+      if (id === sessionId) {
+        cells[index].classList.remove("lit");
+      }
+    }
+
+    function updateBest() {
+      if (score > best) {
+        best = score;
+        localStorage.setItem(BEST_KEY, String(best));
+      }
+
+      updateStats();
+    }
+
+    function randomCell() {
+      return Math.floor(Math.random() * cells.length);
+    }
+
+    function createSequence() {
+      sequence = [];
+
+      const length = Math.min(level + 1, 100);
+
+      for (let i = 0; i < length; i++) {
+        sequence.push(randomCell());
+      }
+    }
+
+    async function showSequence(id) {
+      phase = "showing";
+      acceptingInput = false;
+      setCellsEnabled(false);
+      clearLights();
+
+      setMessage("请仔细观察光点顺序");
+
+      if (!await gameDelay(650, id)) return;
+
+      for (const index of sequence) {
+        if (id !== sessionId) return;
+
+        await flashCell(index, 520, id);
+
+        if (id !== sessionId) return;
+        if (!await gameDelay(280, id)) return;
+      }
+
+      if (id !== sessionId) return;
+
+      playerStep = 0;
+      phase = "input";
+      acceptingInput = !paused;
+      setCellsEnabled(!paused);
+
+      setMessage(paused ? "游戏已暂停" : "轮到你了，请按照顺序点击");
+    }
+
+    async function newRound() {
+      const id = sessionId;
+
+      createSequence();
+      updateStats();
+
+      await showSequence(id);
+    }
+
+    function finishGame() {
+      playing = false;
+      paused = false;
+      acceptingInput = false;
+      phase = "idle";
+
+      clearLights();
+      setCellsEnabled(false);
+      updateControls();
+
+      startBtn.disabled = false;
+      startBtn.textContent = "重新挑战";
+      setMessage("本次挑战结束，最终得分：" + score);
+    }
+
+    async function startGame() {
+      sessionId++;
+
+      level = 1;
+      score = 0;
+      freeTaps = 0;
+      zenMistakes = 0;
+
+      playing = true;
+      paused = false;
+      acceptingInput = false;
+
+      clearLights();
+      setCellsEnabled(false);
+      updateStats();
+      updateControls();
+
+      if (mode === "free") {
+        playing = false;
+        phase = "free";
+
+        setCellsEnabled(true);
+        startBtn.disabled = false;
+        startBtn.textContent = "重新开始";
+        pauseBtn.disabled = true;
+
+        setMessage("自由练习，点击任意方块");
+        return;
+      }
+
+      await newRound();
+    }
+
+    async function handleCellClick(index) {
+
+      if (mode === "free") {
+        if (phase !== "free") return;
+
+        freeTaps++;
+        score = freeTaps;
+        updateStats();
+
+        const id = sessionId;
+
+        await flashCell(index, 180, id);
+
+        setMessage("享受此刻的轻松");
+        return;
+      }
+
+      if (!playing || paused || !acceptingInput ||
+        phase !== "input") return;
+
+      acceptingInput = false;
+      setCellsEnabled(false);
+
+      const id = sessionId;
+
+      if (index !== sequence[playerStep]) {
+
+        if (mode === "classic") {
+          finishGame();
+          return;
+        }
+
+        zenMistakes++;
+        playerStep = 0;
+
+        setMessage("没关系，不着急，再试一次");
+
+        if (!await gameDelay(600, id)) return;
+        if (!playing || id !== sessionId) return;
+
+        await showSequence(id);
+        return;
+      }
+
+      await flashCell(index, 170, id);
+
+      if (id !== sessionId || !playing) return;
+
+      playerStep++;
+
+      if (playerStep < sequence.length) {
+        acceptingInput = true;
+        setCellsEnabled(true);
+        setMessage("很好，继续保持");
+        return;
+      }
+
+      playing = false;
+      acceptingInput = false;
+
+      score += level * 10;
+      updateBest();
+
+      setCellsEnabled(false);
+
+      if (mode === "zen") {
+        setMessage("完成得很好，继续享受游戏");
+      } else {
+        setMessage("回答正确，准备进入下一关");
+      }
+
+      await gameDelay(850, id);
+
+      if (id !== sessionId) return;
+
+      level++;
+      playing = true;
+
+      updateControls();
+
+      await newRound();
+    }
+
+    function selectMode(newMode) {
+      if (playing) return;
+
+      sessionId++;
+
+      mode = newMode;
+      level = 1;
+      score = 0;
+      freeTaps = 0;
+      zenMistakes = 0;
+      sequence = [];
+
+      playing = false;
+      paused = false;
+      acceptingInput = false;
+      phase = "idle";
+
+      modeButtons.forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.mode === mode
+        );
+      });
+
+      clearLights();
+      updateStats();
+      updateControls();
+
+      startBtn.disabled = false;
+      startBtn.textContent = "开始游戏";
+      pauseBtn.disabled = true;
+
+      if (mode === "classic") {
+        setCellsEnabled(false);
+        setMessage("记住光点顺序，按照顺序重复");
+      }
+
+      if (mode === "zen") {
+        setCellsEnabled(false);
+        setMessage("不用着急，按照自己的节奏来");
+      }
+
+      if (mode === "free") {
+        phase = "free";
+        setCellsEnabled(true);
+        setMessage("自由练习，点击任意方块");
+      }
+    }
+
+    function togglePause() {
+      if (!playing) return;
+
+      paused = !paused;
+
+      if (paused) {
+        acceptingInput = false;
+        setCellsEnabled(false);
+        setMessage("游戏已暂停，休息一下");
+      } else {
+        if (phase === "input") {
+          acceptingInput = true;
+          setCellsEnabled(true);
+          setMessage("游戏继续，请按照顺序点击");
+        } else {
+          setMessage("游戏继续");
+        }
+      }
+
+      updateControls();
+    }
+
+    function resetGame() {
+      sessionId++;
+
+      playing = false;
+      paused = false;
+      acceptingInput = false;
+      phase = "idle";
+
+      level = 1;
+      score = 0;
+      freeTaps = 0;
+      zenMistakes = 0;
+      sequence = [];
+
+      clearLights();
+      updateStats();
+      updateControls();
+
+      startBtn.disabled = false;
+      startBtn.textContent = "开始游戏";
+      pauseBtn.disabled = true;
+
+      if (mode === "free") {
+        phase = "free";
+        setCellsEnabled(true);
+        setMessage("自由练习，点击任意方块");
+      } else if (mode === "zen") {
+        setCellsEnabled(false);
+        setMessage("不用着急，按照自己的节奏来");
+      } else {
+        setCellsEnabled(false);
+        setMessage("准备好了吗？开始一场轻松挑战");
+      }
+    }
+
+    modeButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        selectMode(button.dataset.mode);
+      });
     });
 
-    await wait(1000);
+    cells.forEach((cell, index) => {
+      cell.addEventListener("click", () => {
+        handleCellClick(index);
+      });
+    });
 
-    level++;
-    await newRound();
-  }
-}
+    startBtn.addEventListener("click", startGame);
+    pauseBtn.addEventListener("click", togglePause);
+    resetBtn.addEventListener("click", resetGame);
 
-cells.forEach((cell, index) => {
-  cell.addEventListener("click", () => clickCell(index));
-});
-</script>
+    bestText.textContent = best;
+    updateStats();
 
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("NEON MATRIX PWA 已启动"))
-      .catch(error => console.log("PWA 注册失败：", error));
-  });
-}
-</script>
-  
+    selectMode("classic");
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(() => console.log("NEON MATRIX 已启动"))
+          .catch(error => console.error("缓存注册失败", error));
+      });
+    }
+  </script>
+
 </body>
+
 </html>
